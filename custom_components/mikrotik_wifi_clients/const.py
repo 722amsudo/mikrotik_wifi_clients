@@ -168,6 +168,24 @@ INTERFACE_SENSOR_DESCRIPTIONS: tuple[SensorEntityDescription, ...] = (
     ),
 )
 
+ENTITY_OPTION_LABELS = {
+    **{
+        f"enable_wifi_client_sensor_{description.key}": description.name
+        for description in SENSOR_DESCRIPTIONS
+    },
+    "enable_wifi_client_binary_connected": "Wi-Fi client: Connected",
+    **{
+        f"enable_ethernet_interface_sensor_{description.key}": description.name
+        for description in INTERFACE_SENSOR_DESCRIPTIONS
+    },
+    "enable_ethernet_interface_binary_link": "Ethernet interface: Link",
+    **{
+        f"enable_wifi_interface_sensor_{description.key}": description.name
+        for description in INTERFACE_SENSOR_DESCRIPTIONS
+    },
+    "enable_wifi_interface_binary_link": "Wi-Fi interface: Link",
+}
+
 SCAN_INTERVAL_SENSOR_DESCRIPTION = SensorEntityDescription(
     key="scan_interval",
     name="Scan Interval",

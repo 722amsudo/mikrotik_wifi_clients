@@ -12,7 +12,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 
 from .api import MikroTikAuthError, MikroTikConnectionError, MikroTikRestClient
-from .const import CONF_BASE_URL, CONF_USE_SSL, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import (
+    CONF_BASE_URL,
+    CONF_USE_SSL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    ENTITY_OPTION_LABELS,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,20 +122,29 @@ class MikroTikOptionsFlowHandler(OptionsFlowWithConfigEntry):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
+        options_schema = {
+            vol.Required(
+                CONF_SCAN_INTERVAL,
+                default=self.config_entry.options.get(
+                    CONF_SCAN_INTERVAL,
+                    self.config_entry.data.get(
+                        CONF_SCAN_INTERVAL,
+                        DEFAULT_SCAN_INTERVAL,
+                    ),
+                ),
+            ): vol.All(vol.Coerce(int), vol.Range(min=1, max=3600)),
+        }
+        options_schema.update(
+            {
+                vol.Required(
+                    option_key,
+                    default=self.config_entry.options.get(option_key, True),
+                ): bool
+                for option_key in ENTITY_OPTION_LABELS
+            }
+        )
+
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(
-                        CONF_SCAN_INTERVAL,
-                        default=self.config_entry.options.get(
-                            CONF_SCAN_INTERVAL,
-                            self.config_entry.data.get(
-                                CONF_SCAN_INTERVAL,
-                                DEFAULT_SCAN_INTERVAL,
-                            ),
-                        ),
-                    ): vol.All(vol.Coerce(int), vol.Range(min=1, max=3600)),
-                }
-            ),
+            data_schema=vol.Schema(options_schema),
         )

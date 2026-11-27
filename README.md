@@ -48,6 +48,8 @@ MikroTik WiFi Clients
 
 Multiple MikroTik routers can be added.
 
+The integration options let you configure the polling interval and independently enable or disable Wi-Fi client sensors, Ethernet interface sensors, and Wi-Fi interface sensors. All entities are enabled by default.
+
 ## Supported entities
 
 Each WiFi client is created as a separate Home Assistant device.

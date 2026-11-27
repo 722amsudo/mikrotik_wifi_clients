@@ -83,6 +83,7 @@ class MikroTikClient:
 @dataclass
 class MikroTikInterface:
     name: str
+    default_name: str
     running: bool
     rx_bytes: int | None = None
     tx_bytes: int | None = None
@@ -354,6 +355,7 @@ class MikroTikCoordinator(DataUpdateCoordinator[dict[str, MikroTikClient]]):
                     next_counters[name] = counter_sample
                 interfaces[name] = MikroTikInterface(
                     name=name,
+                    default_name=default_name,
                     running=running,
                     rx_bytes=rx_bytes,
                     tx_bytes=tx_bytes,

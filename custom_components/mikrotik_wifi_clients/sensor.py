@@ -27,12 +27,38 @@ async def async_setup_entry(
         [MikroTikScanIntervalSensor(coordinator, entry.entry_id)]
     )
 
+    def enabled_sensor_descriptions(
+        group: str,
+        descriptions: tuple[SensorEntityDescription, ...],
+    ) -> list[SensorEntityDescription]:
+        return [
+            description
+            for description in descriptions
+            if entry.options.get(
+                f"enable_{group}_sensor_{description.key}",
+                True,
+            )
+        ]
+
+    def interface_sensor_descriptions(
+        interface_name: str,
+    ) -> list[SensorEntityDescription]:
+        interface = coordinator.interfaces[interface_name]
+        group = (
+            "wifi_interface"
+            if interface.default_name in {"wifi1", "wifi2"}
+            else "ethernet_interface"
+        )
+        return enabled_sensor_descriptions(group, INTERFACE_SENSOR_DESCRIPTIONS)
+
     known_macs = set(entry.data.get("known_clients", [])) | set(coordinator.data)
     existing_macs: set[str] = set()
 
     entities: list[MikroTikClientSensor] = []
     for mac in sorted(known_macs):
-        for description in SENSOR_DESCRIPTIONS:
+        for description in enabled_sensor_descriptions(
+            "wifi_client", SENSOR_DESCRIPTIONS
+        ):
             entities.append(MikroTikClientSensor(coordinator, entry.entry_id, mac, description))
         existing_macs.add(mac)
 
@@ -43,7 +69,7 @@ async def async_setup_entry(
     interface_entities = [
         MikroTikInterfaceSensor(coordinator, entry.entry_id, name, description)
         for name in sorted(existing_interfaces)
-        for description in INTERFACE_SENSOR_DESCRIPTIONS
+        for description in interface_sensor_descriptions(name)
     ]
     if interface_entities:
         async_add_entities(interface_entities)
@@ -62,14 +88,16 @@ async def async_setup_entry(
 
         new_entities: list[MikroTikClientSensor] = []
         for mac in sorted(new_macs):
-            for description in SENSOR_DESCRIPTIONS:
+            for description in enabled_sensor_descriptions(
+                "wifi_client", SENSOR_DESCRIPTIONS
+            ):
                 new_entities.append(MikroTikClientSensor(coordinator, entry.entry_id, mac, description))
-            existing_macs.add(mac)
+        existing_macs.update(new_macs)
 
         if new_entities:
             async_add_entities(new_entities)
 
-        if new_entities:
+        if new_macs:
             hass.config_entries.async_update_entry(
                 entry,
                 data={
@@ -83,7 +111,7 @@ async def async_setup_entry(
                 [
                     MikroTikInterfaceSensor(coordinator, entry.entry_id, name, description)
                     for name in sorted(new_interfaces)
-                    for description in INTERFACE_SENSOR_DESCRIPTIONS
+                    for description in interface_sensor_descriptions(name)
                 ]
             )
             existing_interfaces.update(new_interfaces)

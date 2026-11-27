@@ -25,14 +25,25 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = hass.data[DOMAIN][entry.entry_id]
+
+    def interface_link_enabled(interface_name: str) -> bool:
+        interface = coordinator.interfaces[interface_name]
+        group = (
+            "wifi_interface"
+            if interface.default_name in {"wifi1", "wifi2"}
+            else "ethernet_interface"
+        )
+        return entry.options.get(f"enable_{group}_binary_link", True)
+
     known_macs = set(entry.data.get("known_clients", [])) | set(coordinator.data)
     existing_macs: set[str] = set()
 
     entities: list[MikroTikClientBinarySensor] = []
-    for mac in sorted(known_macs):
-        for description in BINARY_SENSOR_DESCRIPTIONS:
-            entities.append(MikroTikClientBinarySensor(coordinator, entry.entry_id, mac, description))
-        existing_macs.add(mac)
+    if entry.options.get("enable_wifi_client_binary_connected", True):
+        for mac in sorted(known_macs):
+            for description in BINARY_SENSOR_DESCRIPTIONS:
+                entities.append(MikroTikClientBinarySensor(coordinator, entry.entry_id, mac, description))
+            existing_macs.add(mac)
 
     if entities:
         async_add_entities(entities)
@@ -41,6 +52,7 @@ async def async_setup_entry(
     interface_entities = [
         MikroTikInterfaceBinarySensor(coordinator, entry.entry_id, name)
         for name in sorted(existing_interfaces)
+        if interface_link_enabled(name)
     ]
     if interface_entities:
         async_add_entities(interface_entities)
@@ -52,10 +64,11 @@ async def async_setup_entry(
             return
 
         new_entities: list[MikroTikClientBinarySensor] = []
-        for mac in sorted(new_macs):
-            for description in BINARY_SENSOR_DESCRIPTIONS:
-                new_entities.append(MikroTikClientBinarySensor(coordinator, entry.entry_id, mac, description))
-            existing_macs.add(mac)
+        if entry.options.get("enable_wifi_client_binary_connected", True):
+            for mac in sorted(new_macs):
+                for description in BINARY_SENSOR_DESCRIPTIONS:
+                    new_entities.append(MikroTikClientBinarySensor(coordinator, entry.entry_id, mac, description))
+        existing_macs.update(new_macs)
 
         if new_entities:
             async_add_entities(new_entities)
@@ -65,6 +78,7 @@ async def async_setup_entry(
                 [
                     MikroTikInterfaceBinarySensor(coordinator, entry.entry_id, name)
                     for name in sorted(new_interfaces)
+                    if interface_link_enabled(name)
                 ]
             )
             existing_interfaces.update(new_interfaces)
