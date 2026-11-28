@@ -9,7 +9,7 @@ from homeassistant import config_entries
 from homeassistant.config_entries import OptionsFlowWithConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_SCAN_INTERVAL, CONF_USERNAME, CONF_VERIFY_SSL
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResult
+from homeassistant.data_entry_flow import FlowResult, section
 
 from .api import MikroTikAuthError, MikroTikConnectionError, MikroTikRestClient
 from .const import (
@@ -115,12 +115,22 @@ class MikroTikConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class MikroTikOptionsFlowHandler(OptionsFlowWithConfigEntry):
+    _OPTION_SECTIONS = {
+        "wifi_clients": "enable_wifi_client_",
+        "ethernet_interfaces": "enable_ethernet_interface_",
+        "wifi_interfaces": "enable_wifi_interface_",
+    }
 
     async def async_step_init(
         self, user_input: dict[str, object] | None = None
     ) -> FlowResult:
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            options = {CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL]}
+            for section_key in self._OPTION_SECTIONS:
+                section_values = user_input.get(section_key)
+                if isinstance(section_values, dict):
+                    options.update(section_values)
+            return self.async_create_entry(title="", data=options)
 
         options_schema = {
             vol.Required(
@@ -134,15 +144,19 @@ class MikroTikOptionsFlowHandler(OptionsFlowWithConfigEntry):
                 ),
             ): vol.All(vol.Coerce(int), vol.Range(min=1, max=3600)),
         }
-        options_schema.update(
-            {
+        for section_key, option_prefix in self._OPTION_SECTIONS.items():
+            section_schema = {
                 vol.Required(
                     option_key,
                     default=self.config_entry.options.get(option_key, True),
                 ): bool
                 for option_key in ENTITY_OPTION_LABELS
+                if option_key.startswith(option_prefix)
             }
-        )
+            options_schema[vol.Required(section_key)] = section(
+                vol.Schema(section_schema),
+                {"collapsed": True},
+            )
 
         return self.async_show_form(
             step_id="init",

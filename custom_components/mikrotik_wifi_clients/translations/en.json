@@ -25,39 +25,56 @@
       "init": {
         "title": "Polling and entity settings",
         "data": {
-          "scan_interval": "Scan interval (seconds)",
-          "enable_wifi_client_sensor_signal": "Wi-Fi client - Signal",
-          "enable_wifi_client_sensor_tx_rate": "Wi-Fi client - TX Rate",
-          "enable_wifi_client_sensor_rx_rate": "Wi-Fi client - RX Rate",
-          "enable_wifi_client_sensor_tx_throughput": "Wi-Fi client - TX Throughput",
-          "enable_wifi_client_sensor_rx_throughput": "Wi-Fi client - RX Throughput",
-          "enable_wifi_client_sensor_tx_bytes": "Wi-Fi client - TX Bytes",
-          "enable_wifi_client_sensor_rx_bytes": "Wi-Fi client - RX Bytes",
-          "enable_wifi_client_sensor_total_bytes": "Wi-Fi client - Total Bytes",
-          "enable_wifi_client_sensor_tx_packets": "Wi-Fi client - TX Packets",
-          "enable_wifi_client_sensor_rx_packets": "Wi-Fi client - RX Packets",
-          "enable_wifi_client_sensor_ssid": "Wi-Fi client - SSID",
-          "enable_wifi_client_sensor_ip": "Wi-Fi client - IP Address",
-          "enable_wifi_client_sensor_interface": "Wi-Fi client - Interface",
-          "enable_wifi_client_sensor_band": "Wi-Fi client - Band",
-          "enable_wifi_client_sensor_auth_type": "Wi-Fi client - Auth Type",
-          "enable_wifi_client_sensor_uptime": "Wi-Fi client - Uptime",
-          "enable_wifi_client_sensor_last_activity": "Wi-Fi client - Last Activity",
-          "enable_wifi_client_binary_connected": "Wi-Fi client - Connected",
-          "enable_ethernet_interface_sensor_rx_bytes": "Ethernet interface - RX Bytes",
-          "enable_ethernet_interface_sensor_tx_bytes": "Ethernet interface - TX Bytes",
-          "enable_ethernet_interface_sensor_rx_packets": "Ethernet interface - RX Packets",
-          "enable_ethernet_interface_sensor_tx_packets": "Ethernet interface - TX Packets",
-          "enable_ethernet_interface_sensor_rx_rate": "Ethernet interface - RX Rate",
-          "enable_ethernet_interface_sensor_tx_rate": "Ethernet interface - TX Rate",
-          "enable_ethernet_interface_binary_link": "Ethernet interface - Link",
-          "enable_wifi_interface_sensor_rx_bytes": "Wi-Fi interface - RX Bytes",
-          "enable_wifi_interface_sensor_tx_bytes": "Wi-Fi interface - TX Bytes",
-          "enable_wifi_interface_sensor_rx_packets": "Wi-Fi interface - RX Packets",
-          "enable_wifi_interface_sensor_tx_packets": "Wi-Fi interface - TX Packets",
-          "enable_wifi_interface_sensor_rx_rate": "Wi-Fi interface - RX Rate",
-          "enable_wifi_interface_sensor_tx_rate": "Wi-Fi interface - TX Rate",
-          "enable_wifi_interface_binary_link": "Wi-Fi interface - Link"
+          "scan_interval": "Scan interval (seconds)"
+        },
+        "sections": {
+          "wifi_clients": {
+            "name": "Wi-Fi clients",
+            "data": {
+              "enable_wifi_client_sensor_signal": "Signal",
+              "enable_wifi_client_sensor_tx_rate": "TX Rate",
+              "enable_wifi_client_sensor_rx_rate": "RX Rate",
+              "enable_wifi_client_sensor_tx_throughput": "TX Throughput",
+              "enable_wifi_client_sensor_rx_throughput": "RX Throughput",
+              "enable_wifi_client_sensor_tx_bytes": "TX Bytes",
+              "enable_wifi_client_sensor_rx_bytes": "RX Bytes",
+              "enable_wifi_client_sensor_total_bytes": "Total Bytes",
+              "enable_wifi_client_sensor_tx_packets": "TX Packets",
+              "enable_wifi_client_sensor_rx_packets": "RX Packets",
+              "enable_wifi_client_sensor_ssid": "SSID",
+              "enable_wifi_client_sensor_ip": "IP Address",
+              "enable_wifi_client_sensor_interface": "Interface",
+              "enable_wifi_client_sensor_band": "Band",
+              "enable_wifi_client_sensor_auth_type": "Auth Type",
+              "enable_wifi_client_sensor_uptime": "Uptime",
+              "enable_wifi_client_sensor_last_activity": "Last Activity",
+              "enable_wifi_client_binary_connected": "Connected"
+            }
+          },
+          "ethernet_interfaces": {
+            "name": "Ethernet interfaces (ether1-ether5)",
+            "data": {
+              "enable_ethernet_interface_sensor_rx_bytes": "RX Bytes",
+              "enable_ethernet_interface_sensor_tx_bytes": "TX Bytes",
+              "enable_ethernet_interface_sensor_rx_packets": "RX Packets",
+              "enable_ethernet_interface_sensor_tx_packets": "TX Packets",
+              "enable_ethernet_interface_sensor_rx_rate": "RX Rate",
+              "enable_ethernet_interface_sensor_tx_rate": "TX Rate",
+              "enable_ethernet_interface_binary_link": "Link"
+            }
+          },
+          "wifi_interfaces": {
+            "name": "Wi-Fi interfaces (wifi1-wifi2)",
+            "data": {
+              "enable_wifi_interface_sensor_rx_bytes": "RX Bytes",
+              "enable_wifi_interface_sensor_tx_bytes": "TX Bytes",
+              "enable_wifi_interface_sensor_rx_packets": "RX Packets",
+              "enable_wifi_interface_sensor_tx_packets": "TX Packets",
+              "enable_wifi_interface_sensor_rx_rate": "RX Rate",
+              "enable_wifi_interface_sensor_tx_rate": "TX Rate",
+              "enable_wifi_interface_binary_link": "Link"
+            }
+          }
         }
       }
     }
